@@ -16,7 +16,7 @@ V1 已完成核心功能（用户、地图、路线规划、社区、RAG、骑�
 
 1. **业务（Java）与 AI 编排（Python）分离**：Spring Boot 只做业务 API、鉴权、数据、SSE 网关；对话编排、工具调度、RAG 检索全部下沉到独立 Python 服务。
 2. **契约驱动**：后端统一 OpenAPI；agent-service 的工具由 backend OpenAPI 导出生成；前端类型由契约生成。
-3. **地图与模型可替换**：MapProvider、ModelProvider 抽象，避免绑定高德 / Ollama。
+3. **地图与模型可替换**：MapProvider、ModelProvider 抽象，隔离天地图与 Ollama 相关代码。
 4. **功能不缩水**：保留 V1 全部产品能力（见 §2），并补齐真正可用的 Agent 闭环。
 
 ### 技术基线
@@ -29,7 +29,7 @@ V1 已完成核心功能（用户、地图、路线规划、社区、RAG、骑�
 | 数据 | MySQL 8、Redis 7（会话/缓存） |
 | 向量 | Chroma（容器化，默认） |
 | 模型 | Ollama（qwen3:8b / nomic-embed-text），抽象后兼容 OpenAI |
-| 地图 | 高德（默认，保留现有 key），抽象后可切 OSM + MapLibre / BRouter |
+| 地图 | 天地图 WMTS + 离线路网 |
 | 部署 | Docker Compose 一套拉起 |
 
 ## 2. 现状与清理记录
@@ -70,7 +70,7 @@ Python agent-service :8000  (FastAPI + LangGraph)
 | 能力 | 归属 | 说明 |
 |---|---|---|
 | 注册/登录/JWT、用户资料 | backend | 唯一认证源 |
-| 地图（地理编码/POI/选点） | backend | 业务 API；前端地图交互仍可直接调高德 JS API |
+| 地图（地理编码/POI/选点） | backend | 业务 API；前端地图交互用 Leaflet 加载天地图 WMTS |
 | 路线规划（骑行/步行/多点/图案） | backend | 复用 V1 算法，抽象路线引擎 |
 | 社区（发布/列表/点赞/评论） | backend | 纯业务 |
 | 对话编排 / 工具调度 / 多轮状态 | agent-service | LangGraph 状态机，不在 controller 里堆 prompt |
@@ -88,7 +88,7 @@ rideSketch/
 │   │   ├── controller/         # 薄控制器（user/map/route/community/agent-proxy）
 │   │   ├── application/        # 应用服务（用例编排、事务边界）
 │   │   ├── domain/             # 领域模型与规则
-│   │   ├── infrastructure/     # mapper、redis、http client（高德）、security
+│   │   ├── infrastructure/     # mapper、redis、http client（天地图）、security
 │   │   └── common/             # Result、异常、工具
 │   ├── src/main/resources/db/  # Flyway 迁移脚本（V1__*.sql ...）
 │   └── pom.xml
@@ -167,7 +167,7 @@ rideSketch/
 
 ## 7. 待确认决策（默认值）
 
-1. **地图**：默认保留高德（key 已有）；抽象 MapProvider，备选 OSM + MapLibre / BRouter（规避高德商用授权与稳定性风险）。→ 默认：高德，Phase 2 前确认。
+1. **地图**：采用天地图作为在线底图，Java 使用独立骑行、步行路网。
 2. **向量库**：默认 Chroma（沿用 V1 经验，容器化）；数据量大再评估 Milvus / pgvector。
 3. **模型**：默认 Ollama qwen3:8b；抽象 ModelProvider，Phase 3 联调若工具调用质量差，切换 OpenAI 兼容模型。
 4. **ORM**：默认 MyBatis-Plus；若重构中希望弱化 SQL，可评估 Spring Data JPA（会显著增加迁移工作量）。
@@ -180,7 +180,7 @@ rideSketch/
 | 数据迁移破坏社区数据 | v1 库只读保留；映射文档先行；迁移脚本可回滚 |
 | Agent 过度设计 | 先 3~5 个工具跑通闭环，再按需扩展；不做无收益的框架堆叠 |
 | qwen3:8b 工具调用不稳定 | 工具描述精调、温度下调；预留云端模型开关 |
-| 高德商用授权 / 地图不可用 | MapProvider 抽象，前端地图层保留替换空间 |
+| 天地图商用授权 / 地图不可用 | MapProvider 抽象，前端地图层保留替换空间 |
 | Python 服务与 Java 团队技能差 | 服务规模控制（编排+工具），边界清晰，样例先行 |
 | 本地模型延迟高 | SSE 流式 + 异步；关键链路可切云端模型 |
 

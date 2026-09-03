@@ -1,0 +1,6 @@
+# Copy to ridesketch-local.properties beside the JAR or inside backend/.
+# Browser and server keys are different. Never put a server key in the browser setting.
+# app.tianditu.web-token=
+# app.tianditu.server-token=
+# app.routing.graphhopper-url=http://127.0.0.1:8989
+# local.mysql-password=

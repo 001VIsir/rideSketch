@@ -1,0 +1,101 @@
+.map-wrap { position: relative; min-width: 0; isolation: isolate; background:#eef0e7; --edge:24px; --tile:42px }
+.map-host, .map-canvas { position: absolute; inset: 0 }
+.map-host { z-index:0 }
+.map-canvas.leaflet-container { height:100%; width:100%; background: #eaf1eb; font: inherit }
+.picking .map-canvas { cursor:crosshair }
+.map-canvas .leaflet-image-layer { image-rendering:auto }
+.map-label span {
+  position:absolute; white-space:nowrap; color:#707a86; font-weight:550; font-size:12px; display:flex; align-items:center;
+  text-shadow: 1px 0 #fff, 0 1px #fff, -1px 0 #fff, 0 -1px #fff, 0 1px 4px #fffc; gap:4px;
+}
+.map-label.street span { font-size:11px; color:#899098; font-weight:400; letter-spacing:1px }
+.map-label.water span { color:#448ebd; font-size:19px; text-shadow:0 1px #ffffff6e; letter-spacing:5px }
+.map-label.city span { color:#828690; font-size:18px; letter-spacing:1px; opacity:.85 }
+.map-label.area span { font-size:15px; color:#43895c; letter-spacing:2px; opacity:.9 }
+.map-label.park span { color:#42835c }
+.map-label.school span { color:#806f9c }
+.map-label.sight span { color:#ab7547 }
+.map-label.station span { color:#667fad }
+.map-label:is(.park,.station,.sight,.school) span::before { content:''; display:block; width:7px; height:7px; border:2px solid #fffe; box-shadow:0 1px 3px #243d5329; border-radius:50%; background:#65b67c }
+.map-label.station span::before { background:#7b9ee1; border-radius:4px }
+.map-label.sight span::before { background:#eda35a }
+.map-label.school span::before { background:#9680ae }
+.pin { display:flex; align-items:center; position:absolute; top:0; left:0; font:600 13px "Microsoft YaHei",sans-serif; color:#1b2c43 }
+.pin strong { width:30px; height:30px; display:grid; place-items:center; position:absolute; left:0; top:0; transform: translate(-50%,-50%); border-radius:50%; color:white; font:700 14px Arial,sans-serif; border:3px solid white; background:#215fff; box-shadow:0 2px 5px #182d6d4d,0 0 0 1px #1947dc15 }
+.pin b { position:absolute; top:0; transform:translateY(-50%); white-space:nowrap; padding:5px 10px; border-radius:7px; background:#fff; box-shadow:0 2px 8px #132e512b; max-width:140px; overflow:hidden; text-overflow:ellipsis }
+.pin.right b { left:18px }
+.pin.left b { right:18px }
+.pin.start strong,.pin.end strong { width:34px; height:34px; font-family: "Microsoft YaHei",sans-serif; background:#11b783 }
+.pin.end strong { background:#fa744c }
+.pin:hover b { color: #1a57ea }
+.chevron i { position:absolute; width:7px; height:7px; border-top:2px solid #fff; border-right:2px solid white; border-radius:1px }
+.trail-line { filter:drop-shadow(0 1px 2px #1b4dcd40) }
+.search-float, .layers, .map-tools, .profile, .credit, .map-notice { position: absolute; z-index: 2 }
+.search-float, .layers { top:var(--edge); color:#455165; z-index: 4 }
+.search-float { left:var(--edge); display:flex; align-items:center; gap:6px; height:var(--tile); width: min(295px, 42%); padding:0 15px; color:#8490a1 }
+.search-float input { color:var(--ink) }
+.search-options { position: absolute; top:calc(100% + 8px); z-index: 5; min-width:100%; padding:6px }
+.search-float .search-options { left:0 }
+.search-options button { justify-content:flex-start; border-radius:6px; font-size:13px; padding:10px 12px; width:100%; color:#46556f }
+.search-options button:hover,.engine-options button:hover { background:#f2f6ff }
+.layers, .map-tools { right:var(--edge) }
+.layers .search-options { right:0 }
+.map-switch { padding:0 14px; height:var(--tile); font-weight:550; gap:9px; font-size:13px }
+.map-tools { display:grid; gap:11px; bottom:44px; color:#31425c }
+.with-profile .map-tools { bottom:204px }
+.map-tools button { width:var(--tile); height:var(--tile) }
+.map-tools div button + button { border-top:1px solid var(--line) }
+.map-tools button:hover { color:var(--blue) }
+.map-notice { top:calc(var(--edge) + var(--tile) + 12px); padding:13px 17px; left:50%; transform:translateX(-50%); display:flex; align-items:center; gap:12px; color:#465b7d; font-size:13px; min-width: 175px; max-width:90%; justify-content:center }
+.map-notice.picked { flex-wrap:wrap; width: max-content; max-width:95% }
+.picked > div { display:flex; align-items:center; gap:8px; width:100%; justify-content:center }
+.picked > div button { margin-left:auto }
+.picked > button { background:#f0f5ff; color:var(--blue); border-radius:6px; padding:7px 9px }
+.credit { bottom:4px; right:8px; color:#627284; font-size:10px; background:#ffffffad; padding: 1px 5px; border-radius:4px }
+.credit a:hover { text-decoration:underline }
+.map-host .leaflet-control-scale { margin-left:15px; margin-bottom:6px }
+.map-host .leaflet-control-scale-line { font-size:10px; border-width:1px; color:#536778; border-color:#607181; padding-top:0; height:13px }
+.profile { bottom: 26px; left:var(--edge); right:var(--edge); padding:16px 21px 15px; border-radius:15px; background:#fffffff5; backdrop-filter:blur(9px); box-shadow:0 4px 21px #1935511c,0 0 1px 1px #19355109 }
+.profile.small { width: fit-content; padding: 11px 15px }
+.chart-title { font-size:14px; font-weight:650; width:100%; gap:8px }
+.chart-title svg:first-child { color:var(--blue) }
+.chart-title span { color:#7c8799; display:flex; align-items:center; gap:13px; font-size:12px; font-weight:400; margin-left:9px }
+.chart-title i { display:block; height:10px; width:1px; background:#e1e6ee }
+.chart-title svg:last-child { margin-left:auto; color:#71819d }
+.plot { margin: 17px 8px 22px 45px; height:67px; position:relative; color:#8491a5; font-size:11px; cursor:crosshair }
+.plot svg { width:100%; height:100%; overflow:visible }
+.ticks-y, .ticks-x { display:flex; justify-content: space-between; position: absolute; pointer-events:none }
+.ticks-y { right: calc(100% + 12px); top: -6px; bottom:-6px; white-space: nowrap; flex-direction:column; text-align:right }
+.ticks-x { left:-6px; right:-8px; top:calc(100% + 8px) }
+.probe { position:absolute; height:100%; top:0; border-left:1px solid var(--blue); pointer-events:none }
+.probe b { position:absolute; top:-20px; color:white; background:#20324a; font-weight:400; padding:6px 9px; border-radius:6px; white-space:nowrap }
+@media(max-width:1100px) {
+  .map-wrap { --edge:16px; --tile:39px }
+  .pin b { font-size:12px; padding:4px 7px }
+}
+@media(max-width:900px) and (min-width:741px) {
+  .pin b { display:none }
+}
+@media(max-width:740px) {
+  .map-wrap { --edge:12px; --tile:35px }
+  .pin b { display:none }
+  .pin strong, .pin.start strong,.pin.end strong { width:25px; height:25px; font-size:12px; border-width:2px }
+  .map-tools { bottom:58px; gap:7px }
+  .with-profile .map-tools { bottom:116px }
+  .map-switch,.search-float { font-size:12px; gap:5px; padding:0 9px; border-radius:8px }
+  .search-float { width:52% }
+  .search-float input { padding:0 }
+  .map-label span { font-size:10px }
+  .map-label.area span, .map-label.city span { font-size:11px }
+  .map-label.water span { font-size:13px }
+  .credit { font-size:8px; bottom:10px }
+  .map-host .leaflet-control-scale { display:none }
+  .profile { padding:9px 12px 7px; bottom:24px; border-radius:10px }
+  .plot { margin: 8px 3px 14px 32px; height:30px; font-size:9px }
+  .chart-title { font-size:12px }
+  .chart-title svg { width:14px; height:14px }
+  .chart-title span { font-size:10px; gap:8px }
+  .ticks-x { top:calc(100% + 4px) }
+  .ticks-y { right:calc(100% + 7px) }
+  .ticks-y span:nth-child(2) { visibility:hidden }
+}

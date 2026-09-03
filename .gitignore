@@ -1,0 +1,38 @@
+# IDE
+.idea/
+*.iml
+.vscode/
+.settings/
+.classpath
+.project
+.factorypath
+
+# Java / Maven
+backend/target/
+*.class
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+
+# Node
+frontend/node_modules/
+frontend/dist/
+
+# Env & logs
+.env
+*.log
+
+# OS
+.DS_Store
+Thumbs.db
+
+.env.local
+.env.*.local
+*.dpapi
+ridesketch-local.properties
+**/.ridesketch/
+*.tsbuildinfo

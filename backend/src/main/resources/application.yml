@@ -1,0 +1,43 @@
+server:
+  port: 8080
+  compression:
+    enabled: true
+    mime-types: application/json,image/svg+xml,text/css,text/javascript,application/javascript
+
+spring:
+  application:
+    name: rideSketch-backend
+  config:
+    import: optional:file:./ridesketch-local.properties,optional:file:./backend/ridesketch-local.properties
+  datasource:
+    url: ${DB_URL:jdbc:h2:file:./.ridesketch/data;MODE=MySQL;DATABASE_TO_LOWER=TRUE}
+    username: ${DB_USER:sa}
+    password: ${DB_PASSWORD:}
+  sql.init.mode: always
+  jackson.time-zone: Asia/Shanghai
+  mvc.async.request-timeout: 300000
+
+mybatis-plus:
+  configuration.map-underscore-to-camel-case: true
+
+app:
+  jwt:
+    secret: ${JWT_SECRET:}
+    expiration-ms: 86400000
+  tianditu:
+    web-token: ${TIANDITU_WEB_TK:}
+    server-token: ${TIANDITU_SERVER_TK:}
+    base-url: https://api.tianditu.gov.cn
+  routing.graphhopper-url: ${GRAPHHOPPER_URL:}
+  agent.base-url: ${AGENT_URL:http://127.0.0.1:8000}
+
+springdoc.swagger-ui.path: /swagger-ui.html
+
+---
+spring:
+  config.activate.on-profile: mysql
+  datasource:
+    url: ${DB_URL:jdbc:mysql://localhost:3306/ridesketch?characterEncoding=utf8&serverTimezone=Asia/Shanghai}
+    username: ${DB_USER:root}
+    password: ${DB_PASSWORD:${local.mysql-password:}}
+  sql.init.mode: never
