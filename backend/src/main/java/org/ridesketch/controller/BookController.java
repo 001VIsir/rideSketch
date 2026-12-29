@@ -20,6 +20,13 @@ public class BookController {
     private final BookLibrary library;
     private final GpxWriter gpx;
 
+    private final GuideSearch guide;
+
+    @GetMapping("/guide")
+    public Result<List<GuideSearch.Passage>> guide(@RequestParam String q) throws java.io.IOException {
+        return Result.ok(guide.search(q));
+    }
+
     @GetMapping("/places")
     public Result<List<Place>> places() {
         return Result.ok(planner.places());

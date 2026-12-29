@@ -61,8 +61,11 @@ export async function exportBook(book: Book) {
   setTimeout(() => URL.revokeObjectURL(url), 5000)
 }
 
+export type ToolStep = { name: string; step: number; ok: boolean; result: string;
+  sources: { title: string; text: string }[] }
 type AgentEvent = {type: 'route'; content: Book} | {type: 'error' | 'token'; content: string}
-  | {type: 'tool_start'; content: {name: string}} | {type: 'done' | 'meta' | 'tool_end'}
+  | {type: 'tool_start'; content: Pick<ToolStep, 'name'|'step'>}
+  | {type: 'tool_end'; content: ToolStep} | {type: 'done' | 'meta'}
 
 export async function chat(message: string, session_id: string, provider: Provider, signal: AbortSignal,
                            receive: (event: AgentEvent) => void) {

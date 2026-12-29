@@ -12,7 +12,7 @@ from . import config
 from .chat import run
 from .llm import ping
 
-app = FastAPI(title="rideSketch agent-service", version="0.2.0")
+app = FastAPI(title="rideSketch agent-service", version="0.3.0")
 
 app.add_middleware(
     CORSMiddleware,
@@ -34,8 +34,11 @@ async def _event_stream(req: ChatRequest) -> AsyncGenerator[str, None]:
     try:
         async for event in run(req.session_id, req.message, req.user, req.provider):
             yield f"data: {json.dumps(event, ensure_ascii=False)}\n\n"
+    except TimeoutError:
+        error = {"type": "error", "content": "规划超时，请减少比较城市或稍后重试。"}
+        yield f"data: {json.dumps(error, ensure_ascii=False)}\n\n"
     except Exception:
-        error = {"type": "error", "content": "模型未就绪或回复格式异常，请检查 Ollama 或切换至快捷规划。"}
+        error = {"type": "error", "content": "模型未就绪或回复格式异常，请检查 Agent 配置或切换至快捷规划。"}
         yield f"data: {json.dumps(error, ensure_ascii=False)}\n\n"
     yield 'data: {"type":"done"}\n\n'
 
@@ -47,8 +50,8 @@ async def health() -> dict[str, Any]:
         "status": "ok",
         "service": "agent-service",
         "llm_available": llm_ok,
-        "model": config.OLLAMA_MODEL,
-        "ollama_base": config.OLLAMA_BASE,
+        "model": config.MODEL,
+        "provider": config.ENGINE,
     }
 
 

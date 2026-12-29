@@ -77,7 +77,12 @@ main { display: grid; grid-template-columns: var(--side) 1fr; height: calc(100dv
 .assistant input, .search-float input { flex: 1; width: 0; height: 30px; padding: 0 6px; border: none; outline: 0; background: transparent }
 input::placeholder { color: #909bb0 }
 .assistant p { font-size: 12px; margin-top: 9px; color: #6a7d9b }
-.chat-log { padding: 6px 0; max-height: 180px; overflow-y: auto; margin-bottom: 10px; font-size: 13px; line-height: 1.65; white-space: pre-wrap; overflow-wrap: anywhere }
+.tool-log { margin: 6px 0; color: #405a7c; font-size: 12px; white-space: normal }
+.tool-log summary { cursor: pointer; color: #2455b9; font-weight: 500 }
+.tool-log > div { border-left: 2px solid #baccf4; padding-left: 8px; margin: 8px 0 }
+.tool-log strong, .tool-log section b { display: block }
+.tool-log section { margin-top: 4px }
+.chat-log { padding: 6px 0; max-height: min(32vh, 285px); overflow-y: auto; margin-bottom: 10px; font-size: 13px; line-height: 1.65; white-space: pre-wrap; overflow-wrap: anywhere }
 .chat-log p { font-size: 13px; color: #374960; margin: 5px 0 12px }
 .prompts { display: flex; gap: 6px; margin-top: 12px; flex-wrap: wrap; position: relative }
 .prompts button { background:#ffffffb8; color:#4b6195; padding: 5px 8px; border-radius: 6px; border: 1px solid #dfe6fb; font-size: 12px; line-height: 1.25 }

@@ -8,6 +8,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
+import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -37,6 +38,10 @@ public class AgentProxyController {
     @Value("${app.agent.base-url}")
     private String agentBaseUrl;
 
+    // A disconnected streaming response cannot accept a JSON error envelope.
+    @ExceptionHandler(java.io.IOException.class)
+    public void onDisconnect(java.io.IOException ignored) {}
+
     @PostMapping(value = "/chat", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
     public ResponseEntity<StreamingResponseBody> chat(@RequestBody Map<String, String> req, Authentication authentication) {
         String message = req.get("message");
@@ -55,7 +60,6 @@ public class AgentProxyController {
         if (authentication != null && authentication.getPrincipal() instanceof LoginPrincipal lp) {
             Map<String, Object> user = new HashMap<>();
             user.put("id", lp.userId());
-            user.put("username", lp.username());
             payload.put("user", user);
         }
 
@@ -76,13 +80,7 @@ public class AgentProxyController {
                     os.flush();
                 }
                 int code = conn.getResponseCode();
-                if (code != 200) {
-                    String detail;
-                    try (InputStream es = conn.getErrorStream()) {
-                        detail = es == null ? "" : new String(es.readAllBytes(), StandardCharsets.UTF_8);
-                    }
-                    throw new BusinessException("agent-service 返回 HTTP " + code + " " + detail);
-                }
+                if (code != 200) throw new BusinessException("Agent HTTP " + code);
                 byte[] buffer = new byte[8192];
                 int read;
                 try (InputStream in = conn.getInputStream()) {
@@ -96,7 +94,7 @@ public class AgentProxyController {
                 try {
                     String msg = "对话服务暂不可用，请启动 agent-service 或切换至快捷规划";
                     String event = "data: " + objectMapper.writeValueAsString(
-                            Map.of("type", "error", "content", msg)) + "\n\n";
+                            Map.of("type", "error", "content", msg)) + "\n\ndata: {\"type\":\"done\"}\n\n";
                     outputStream.write(event.getBytes(StandardCharsets.UTF_8));
                     outputStream.flush();
                 } catch (Exception ignored) {

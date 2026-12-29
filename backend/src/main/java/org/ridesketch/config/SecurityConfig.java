@@ -36,7 +36,7 @@ public class SecurityConfig {
                 .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/", "/map", "/library", "/patterns", "/register", "/login", "/index.html", "/assets/**", "/westlake.svg", "/beijing.svg", "/nanning.svg", "/shanghai.svg", "/logo.svg").permitAll()
-                        .requestMatchers("/api/v2/roadbooks/plan", "/api/v2/roadbooks/places", "/api/v2/roadbooks/gpx").permitAll()
+                        .requestMatchers("/api/v2/roadbooks/plan", "/api/v2/roadbooks/places", "/api/v2/roadbooks/guide", "/api/v2/roadbooks/gpx").permitAll()
                         .requestMatchers("/api/v2/auth/register", "/api/v2/auth/login").permitAll()
                         .requestMatchers("/api/v2/health", "/api/v2/map/**", "/api/v2/routes/**", "/api/v2/agent/**").permitAll()
                         .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()

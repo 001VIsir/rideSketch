@@ -1,6 +1,9 @@
 param(
     [switch] $Build,
     [switch] $PackageOnly,
+    [switch] $Agent,
+    [ValidateSet("deepseek","ollama")] [string] $Provider = "deepseek",
+    [int] $AgentPort = 8000,
     [int] $Port = 8080
 )
 
@@ -34,9 +37,16 @@ function Find-RideSketchJdk {
 $env:JAVA_HOME = Find-RideSketchJdk
 $env:Path = "$env:JAVA_HOME\bin;$env:Path"
 Write-Host "JDK: $env:JAVA_HOME"
+$agentJob = $null
 Push-Location $backend
 try {
     if ($Build -or $PackageOnly -or -not (Test-Path -LiteralPath $jar)) {
+        if (Test-Path -LiteralPath $jar) {
+            try {
+                $check = [IO.File]::Open($jar, 'Open', 'ReadWrite', 'None')
+                $check.Dispose()
+            } catch { throw 'Stop the running RideSketch JAR before rebuilding.' }
+        }
         Set-Location (Join-Path $root 'frontend')
         if (-not (Test-Path 'node_modules\.bin\vue-tsc.cmd')) {
             & npm.cmd ci --no-audit --no-fund
@@ -74,10 +84,47 @@ try {
                 Write-Host 'DeepSeek pattern design enabled.'
             } else { Write-Warning 'Install Python 3.11 to enable custom AI shapes.' }
         }
+        if ($Agent) {
+            $agentHome = Join-Path $root 'agent-service'
+            $agentPython = Join-Path $agentHome '.venv\Scripts\python.exe'
+            if (-not (Test-Path $agentPython)) { throw 'Install agent-service/requirements.txt in agent-service/.venv first. See README.' }
+            if ($Provider -eq 'deepseek' -and -not $env:DEEPSEEK_API_KEY) {
+                throw 'Set DEEPSEEK_API_KEY or use -Provider ollama.'
+            }
+            if ($AgentPort -eq $Port -or [Net.NetworkInformation.IPGlobalProperties]::GetIPGlobalProperties().GetActiveTcpListeners().Port -contains $AgentPort) {
+                throw 'Agent port in use. Choose another -AgentPort.'
+            }
+            $env:AGENT_URL = "http://127.0.0.1:$AgentPort"
+            $env:BACKEND_URL = "http://127.0.0.1:$Port"
+            $env:AGENT_MODEL_PROVIDER = $Provider
+            $agentJob = Start-Job -ArgumentList $agentHome,$agentPython,$AgentPort -ScriptBlock {
+                param($dir,$exe,$listenPort)
+                Set-Location $dir
+                if ($env:AGENT_MODEL_PROVIDER -eq 'ollama') { Remove-Item Env:DEEPSEEK_API_KEY -ErrorAction SilentlyContinue }
+                & $exe -m uvicorn app.main:app --host 127.0.0.1 --port $listenPort --no-access-log --log-level error
+            }
+            $ready = $false
+            for ($attempt = 0; $attempt -lt 25; $attempt++) {
+                if ($agentJob.State -ne 'Running') { break }
+                try {
+                    $spec = Invoke-RestMethod "$env:AGENT_URL/openapi.json" -TimeoutSec 1
+                    if ($spec.info.title -eq 'rideSketch agent-service') { $ready = $true; break }
+                } catch { Start-Sleep -Milliseconds 200 }
+            }
+            if (-not $ready) {
+                Receive-Job $agentJob -ErrorAction Continue
+                throw 'Agent startup failed. Check the agent port and Python requirements.'
+            }
+            Write-Host "Route agent enabled ($Provider)."
+        }
         Write-Host "RideSketch: http://127.0.0.1:$Port/map"
         & "$env:JAVA_HOME\bin\java.exe" '-Dfile.encoding=UTF-8' -jar $jar '--server.address=127.0.0.1' "--server.port=$Port"
         if ($LASTEXITCODE) { throw 'Server stopped. Check the log above and the server port.' }
     }
 } finally {
+    if ($agentJob) {
+        Stop-Job $agentJob
+        Remove-Job $agentJob
+    }
     Pop-Location
 }

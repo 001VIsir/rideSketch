@@ -41,4 +41,19 @@ describe('路书工作台', () => {
     await chat('test', 'id', 'westlake', new AbortController().signal, event => received.push(event))
     expect(received).toEqual([{type:'token',content:'西湖'}, {type:'route',content:{title:'环线'}}, {type:'done'}])
   })
+
+  it('保留工具调用顺序、来源和错误状态', async () => {
+    const events = [
+      {type:'tool_start',content:{name:'search_guide',step:1}},
+      {type:'tool_end',content:{name:'search_guide',step:1,ok:true,result:'导出',
+        sources:[{title:'保存', text:'点击导出 GPX'}]}},
+      {type:'tool_end',content:{name:'plan_pattern',step:2,ok:false,result:'无法匹配',sources:[]}},
+      {type:'done'},
+    ]
+    const sse = events.map(e => 'data: ' + JSON.stringify(e) + '\n\n').join('')
+    vi.stubGlobal('fetch', async () => new Response(sse, { headers: {'Content-Type':'text/event-stream'} }))
+    const received: unknown[] = []
+    await chat('test', 'id', 'westlake', new AbortController().signal, event => received.push(event))
+    expect(received).toEqual(events)
+  })
 })

@@ -36,6 +36,18 @@ class BookApiTest {
         return json.readTree(response).path("data");
     }
 
+    @Test
+    void guideSearchReturnsRelevantPublicPassages() throws Exception {
+        mvc.perform(get(BOOKS + "/guide").param("q", "图案骑行能指定起点吗"))
+                .andExpect(jsonPath("$.data[0].title").value("指定起点与途经点"));
+        mvc.perform(get(BOOKS + "/guide").param("q", "导出 GPX"))
+                .andExpect(jsonPath("$.data[0].title").value("导出 GPX 轨迹与保存路书"));
+        mvc.perform(get(BOOKS + "/guide").param("q", "星际航行"))
+                .andExpect(jsonPath("$.data").isEmpty());
+        mvc.perform(get(BOOKS + "/guide").param("q", "a".repeat(121)))
+                .andExpect(jsonPath("$.success").value(false));
+    }
+
     private String register(String name) throws Exception {
         send("/api/v2/auth/register", Map.of("username",name,"password","testonly","email",name+"@example.test"),"");
         return send("/api/v2/auth/login",Map.of("usernameOrEmail",name,"password","testonly"),"").path("token").asText();
